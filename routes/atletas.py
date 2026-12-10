@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import Optional
 from database import SessionLocal, engine
 import models, schemas
-from fastapi_pagination import Page, paginate, add_pagination
+from fastapi_pagination import Page, paginate
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -25,9 +25,9 @@ def get_db():
 def criar_atleta(atleta: schemas.AtletaCreate, db: Session = Depends(get_db)):
     existing = db.query(models.Atleta).filter(models.Atleta.cpf == atleta.cpf).first()
     if existing:
-        raise HTTPException(status_code=303, detail=f"Já existe um atleta cadastrado com o cpf: {atleta.cpf}")
+        raise HTTPException(status_code=409, detail="Já existe um atleta com esse documento")
 
-    db_atleta = models.Atleta(**atleta.dict())
+    db_atleta = models.Atleta(**atleta.model_dump())
     db.add(db_atleta)
     db.commit()
     db.refresh(db_atleta)
@@ -52,9 +52,9 @@ def atualizar_atleta(atleta_id: int, atleta: schemas.AtletaCreate, db: Session =
 
     existing = db.query(models.Atleta).filter(models.Atleta.cpf == atleta.cpf, models.Atleta.id != atleta_id).first()
     if existing:
-        raise HTTPException(status_code=303, detail=f"Já existe um atleta cadastrado com o cpf: {atleta.cpf}")
+        raise HTTPException(status_code=409, detail="Já existe um atleta com esse documento")
 
-    for key, value in atleta.dict().items():
+    for key, value in atleta.model_dump().items():
         setattr(db_atleta, key, value)
     db.commit()
     db.refresh(db_atleta)

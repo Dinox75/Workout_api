@@ -1,16 +1,14 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class AtletaBase(BaseModel):
     nome: str
-    cpf: str
     centro_treinamento: str
     categoria: str
 
 class AtletaCreate(AtletaBase):
-    pass
+    cpf: str
 
 class AtletaResponse(AtletaBase):
     id: int
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
